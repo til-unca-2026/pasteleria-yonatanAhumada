@@ -4,6 +4,7 @@ import { getCapacidadEstandar, limpiarReservasExpiradas } from "@/lib/services/c
 export type EstadoPedido =
   | "Pendiente"
   | "Expirado"
+  | "Rechazado"
   | "Señado"
   | "En producción"
   | "Listo";
@@ -20,11 +21,20 @@ export function getEstadoBadgeConfig(
   estado: EstadoPedido | string | undefined,
   hasReceipt: boolean
 ): EstadoBadgeConfig {
-  if (estado === "Expirado") {
+  if (estado === "Rechazado") {
     return {
       bg: "bg-rose-50 text-rose-800 border-rose-200",
       dot: "bg-rose-500",
-      labelAdmin: "Expirado / Rechazado",
+      labelAdmin: "Rechazado",
+      labelCliente: "PEDIDO RECHAZADO",
+      labelGrid: "Rechazado",
+    };
+  }
+  if (estado === "Expirado") {
+    return {
+      bg: "bg-slate-100 text-slate-600 border-slate-200",
+      dot: "bg-slate-400",
+      labelAdmin: "Expirado",
       labelCliente: "RESERVA EXPIRADA",
       labelGrid: "Expirado",
     };
@@ -78,6 +88,7 @@ export interface PedidoConDetalles {
   comprobante_url?: string | null;
   foto_referencia_url?: string | null;
   expiracion_reserva?: string | null;
+  motivo_rechazo?: string | null;
   telegram_chat_id?: string | null;
   user_id?: string | null;
   created_at: string;
@@ -399,29 +410,43 @@ export async function updatePedidoEstado(id: string, nuevoEstado: EstadoPedido) 
   return data;
 }
 
-export async function rechazarPedido(id: string, fechaEntrega?: string) {
+export async function rechazarPedido(id: string, fechaEntrega?: string, motivo?: string) {
   const supabase = createClient();
+  const cleanMotivo = motivo?.trim() || null;
 
   const { data: rpcData, error: rpcError } = await supabase.rpc("rechazar_pedido_atomico", {
     p_pedido_id: id,
+    p_motivo: cleanMotivo,
   });
 
   if (!rpcError && rpcData) {
     return rpcData;
   }
 
-  // Fallback si la función RPC aún no fue ejecutada en Supabase
+  // Fallback si la función RPC aún no fue actualizada en Supabase
   if (rpcError && rpcError.code !== "PGRST202" && rpcError.code !== "42883") {
     console.error("Error en rechazar_pedido_atomico:", rpcError);
     throw rpcError;
   }
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("pedidos")
-    .update({ estado: "Expirado" })
+    .update({ estado: "Rechazado", motivo_rechazo: cleanMotivo })
     .eq("id", id)
     .select()
     .single();
+
+  // Compatibilidad si aún no se ejecutó 06_estado_rechazado.sql en Supabase
+  if (error && (error.code === "42703" || error.code === "23514")) {
+    const fallbackRes = await supabase
+      .from("pedidos")
+      .update({ estado: "Expirado" })
+      .eq("id", id)
+      .select()
+      .single();
+    data = fallbackRes.data;
+    error = fallbackRes.error;
+  }
 
   if (error) {
     console.error("Error al rechazar pedido:", error);

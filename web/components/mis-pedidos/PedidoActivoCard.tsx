@@ -28,6 +28,7 @@ export interface PedidoActivoData {
   fotoReferenciaUrl?: string | null;
   tortaImagen?: string | null;
   modeloNombre?: string | null;
+  motivoRechazo?: string | null;
 }
 
 interface PedidoActivoCardProps {
@@ -48,7 +49,9 @@ export function PedidoActivoCard({
     pedido.estadoOperativo === "Señado" ||
     pedido.estadoOperativo === "En producción" ||
     pedido.estadoOperativo === "Listo";
+  const isRejected = pedido.estadoOperativo === "Rechazado";
   const isExpired = pedido.estadoOperativo === "Expirado";
+  const isCancelledOrExpired = isRejected || isExpired;
   const hasReceipt = Boolean(pedido.comprobanteUrl);
 
   const badgeCfg = getEstadoBadgeConfig(pedido.estadoOperativo, hasReceipt);
@@ -105,10 +108,10 @@ export function PedidoActivoCard({
             </span>
           </div>
 
-          {!isPaid && !pedido.comprobanteUrl && (
+          {!isPaid && !pedido.comprobanteUrl && !isRejected && (
             <div
               className={`rounded-full px-[9px] py-[3px] flex items-center gap-[4px] ${
-                pedido.isCountdownExpired || pedido.estadoOperativo === "Expirado"
+                pedido.isCountdownExpired || isExpired
                   ? "bg-[#fee2e2] border border-[#fca5a5]"
                   : "bg-[#fff7ed] border border-[#fed7aa]"
               }`}
@@ -118,24 +121,24 @@ export function PedidoActivoCard({
                   cx="5"
                   cy="5"
                   r="4"
-                  stroke={pedido.isCountdownExpired || pedido.estadoOperativo === "Expirado" ? "#dc2626" : "#f59e0b"}
+                  stroke={pedido.isCountdownExpired || isExpired ? "#dc2626" : "#f59e0b"}
                   strokeWidth="1.1"
                 />
                 <path
                   d="M5 2.5V5L6.5 6.5"
-                  stroke={pedido.isCountdownExpired || pedido.estadoOperativo === "Expirado" ? "#dc2626" : "#f59e0b"}
+                  stroke={pedido.isCountdownExpired || isExpired ? "#dc2626" : "#f59e0b"}
                   strokeWidth="1.1"
                   strokeLinecap="round"
                 />
               </svg>
               <span
                 className={`font-semibold text-[10px] ${
-                  pedido.isCountdownExpired || pedido.estadoOperativo === "Expirado"
+                  pedido.isCountdownExpired || isExpired
                     ? "text-[#991b1b]"
                     : "text-[#92400e]"
                 }`}
               >
-                {pedido.isCountdownExpired || pedido.estadoOperativo === "Expirado"
+                {pedido.isCountdownExpired || isExpired
                   ? "Reserva expirada"
                   : `Expira en ${pedido.countdownFormatted}`}
               </span>
@@ -293,7 +296,7 @@ export function PedidoActivoCard({
         )}
       </div>
 
-      {!isPaid && !isExpired ? (
+      {!isPaid && !isCancelledOrExpired ? (
         <>
           {/* ── Transfer / Banking Details ── */}
           <TransferenciaInfo
@@ -312,11 +315,20 @@ export function PedidoActivoCard({
             comprobanteUrl={pedido.comprobanteUrl}
           />
         </>
-      ) : isExpired ? (
-        <div className="px-[16px] py-[14px] bg-rose-50/70 border-t border-rose-100 text-[12px] text-rose-800">
-          <p className="font-bold m-0 mb-1">Reserva expirada o cancelada</p>
+      ) : isRejected ? (
+        <div className="px-[16px] py-[14px] bg-rose-50/80 border-t border-rose-200 text-[12px] text-rose-800">
+          <p className="font-bold m-0 mb-1">Pedido rechazado por el taller</p>
           <p className="m-0 text-[11px] text-rose-700 leading-relaxed">
-            El tiempo límite para adjuntar el comprobante venció o el pedido fue rechazado, por lo que el cupo volvió a quedar disponible.
+            {pedido.motivoRechazo
+              ? `Motivo: ${pedido.motivoRechazo}. Si realizaste una transferencia, por favor contactanos para revisarlo.`
+              : "Lamentablemente tu pedido no pudo ser confirmado por el taller y el cupo quedó liberado. Si realizaste una transferencia, contactanos."}
+          </p>
+        </div>
+      ) : isExpired ? (
+        <div className="px-[16px] py-[14px] bg-slate-50 border-t border-slate-200 text-[12px] text-slate-700">
+          <p className="font-bold m-0 mb-1">Reserva expirada por tiempo</p>
+          <p className="m-0 text-[11px] text-slate-600 leading-relaxed">
+            El tiempo límite para adjuntar el comprobante venció, por lo que el cupo volvió a quedar disponible.
           </p>
         </div>
       ) : (

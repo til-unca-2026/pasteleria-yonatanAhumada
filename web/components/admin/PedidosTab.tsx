@@ -42,6 +42,7 @@ export function PedidosTab() {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [pedidoToReject, setPedidoToReject] = useState<PedidoConDetalles | null>(null);
+  const [motivoRechazo, setMotivoRechazo] = useState<string>("");
   const [rejecting, setRejecting] = useState<boolean>(false);
 
   // Toggle para vista mobile
@@ -191,20 +192,28 @@ export function PedidosTab() {
     const fecha = pedidoToReject.fecha_entrega;
     const cliente = pedidoToReject.cliente_nombre;
     const tgChatId = pedidoToReject.telegram_chat_id;
+    const motivo = motivoRechazo.trim() || undefined;
     setRejecting(true);
 
     try {
-      await rechazarPedido(id, fecha);
+      const updated = await rechazarPedido(id, fecha, motivo);
+      const estadoFinal = (updated?.estado as EstadoPedido) || "Rechazado";
       setPedidos((prev) =>
-        prev.map((p) => (p.id === id ? { ...p, estado: "Expirado" as EstadoPedido } : p))
+        prev.map((p) =>
+          p.id === id
+            ? { ...p, estado: estadoFinal, motivo_rechazo: updated?.motivo_rechazo ?? motivo ?? null }
+            : p
+        )
       );
       setPedidoToReject(null);
+      setMotivoRechazo("");
 
       // Notificación automática a Telegram de cupo liberado
       notifyPedidoRechazado({
         id,
         cliente_nombre: cliente,
         fecha_entrega: fecha,
+        motivo,
         telegram_chat_id: tgChatId,
       }).catch((err) =>
         console.warn("Aviso no bloqueante al notificar rechazo a Telegram:", err)
@@ -851,9 +860,34 @@ export function PedidosTab() {
                   </div>
                 )}
 
+                {activeSelected.estado === "Rechazado" && (
+                  <div className="flex-1 flex items-center justify-between gap-2 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl px-3.5 py-2.5 text-xs">
+                    <div className="min-w-0">
+                      <span className="font-bold block">Pedido Rechazado (Cupo liberado)</span>
+                      {activeSelected.motivo_rechazo && (
+                        <span className="text-[11px] text-rose-700 block truncate">
+                          Motivo: {activeSelected.motivo_rechazo}
+                        </span>
+                      )}
+                    </div>
+                    {activeSelected.cliente_telefono && (
+                      <a
+                        href={`https://wa.me/${toWhatsAppPhone(activeSelected.cliente_telefono)}?text=${encodeURIComponent(
+                          `Hola ${activeSelected.cliente_nombre}, te escribimos de la Pastelería sobre tu pedido #${activeSelected.id.slice(0, 8).toUpperCase()}. Lamentablemente no pudimos confirmarlo${activeSelected.motivo_rechazo ? ` (${activeSelected.motivo_rechazo})` : ""}.`
+                        )}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="shrink-0 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] transition-colors"
+                      >
+                        Avisar por WhatsApp
+                      </a>
+                    )}
+                  </div>
+                )}
+
                 {activeSelected.estado === "Expirado" && (
                   <div className="flex-1 py-2.5 bg-slate-200 text-slate-600 rounded-xl text-xs font-bold text-center">
-                    Pedido Rechazado / Expirado (Cupo liberado)
+                    Reserva Expirada por tiempo (Cupo liberado)
                   </div>
                 )}
               </div>
@@ -884,15 +918,31 @@ export function PedidosTab() {
               ¿Rechazar este pedido?
             </h4>
 
-            <p className="text-xs text-slate-600 text-center mb-4 leading-relaxed">
+            <p className="text-xs text-slate-600 text-center mb-3 leading-relaxed">
               El pedido <strong className="text-slate-900">#{pedidoToReject.id.slice(0, 8).toUpperCase()}</strong> de <strong className="text-slate-900">{pedidoToReject.cliente_nombre}</strong> pasará a estado <em>Rechazado</em> y se liberará el cupo ocupado para el <strong className="text-slate-900">{pedidoToReject.fecha_entrega}</strong>.
             </p>
+
+            <div className="mb-4">
+              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                Motivo del rechazo (opcional, se enviará al cliente)
+              </label>
+              <textarea
+                value={motivoRechazo}
+                onChange={(e) => setMotivoRechazo(e.target.value)}
+                rows={2}
+                placeholder="Ej: Comprobante ilegible, monto incompleto, sin disponibilidad..."
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-400 resize-none"
+              />
+            </div>
 
             <div className="flex gap-2">
               <button
                 type="button"
                 disabled={rejecting}
-                onClick={() => setPedidoToReject(null)}
+                onClick={() => {
+                  setPedidoToReject(null);
+                  setMotivoRechazo("");
+                }}
                 className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
               >
                 Cancelar

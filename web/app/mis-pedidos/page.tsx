@@ -395,6 +395,7 @@ function MisPedidosContent() {
       coberturaNombre,
       notas: cleanNotas,
       fotoReferenciaUrl: (p as any).foto_referencia_url,
+      motivoRechazo: p.motivo_rechazo ?? null,
     };
   };
 
@@ -586,7 +587,7 @@ function MisPedidosContent() {
                     if (tab === "Todos") return true;
                     if (tab === "Pendientes") return p.estado === "Pendiente";
                     if (tab === "Confirmados") return p.estado === "Señado" || p.estado === "En producción" || p.estado === "Listo";
-                    return p.estado === "Expirado";
+                    return p.estado === "Expirado" || p.estado === "Rechazado";
                   }).length;
                   const active = estadoFiltro === tab;
                   return (
@@ -620,12 +621,12 @@ function MisPedidosContent() {
                     if (estadoFiltro === "Todos") return true;
                     if (estadoFiltro === "Pendientes") return p.estado === "Pendiente";
                     if (estadoFiltro === "Confirmados") return p.estado === "Señado" || p.estado === "En producción" || p.estado === "Listo";
-                    return p.estado === "Expirado";
+                    return p.estado === "Expirado" || p.estado === "Rechazado";
                   })
                   .map((p) => {
                   const displayData = buildPedidoActivoData(p);
                   const isPaid = p.estado === "Señado" || p.estado === "En producción" || p.estado === "Listo";
-                  const isExpired = p.estado === "Expirado";
+                  const isExpired = p.estado === "Expirado" || p.estado === "Rechazado";
                   const hasReceipt = Boolean(p.comprobante_url);
                   const badgeCfg = getEstadoBadgeConfig(p.estado, hasReceipt);
 

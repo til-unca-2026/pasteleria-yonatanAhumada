@@ -250,7 +250,7 @@ export async function getMetricasSemanales(monday: Date): Promise<MetricasSemana
   }
 
   const pedidos = (pedidosData || []) as unknown as PedidoMetricaRow[];
-  const pedidosValidos = pedidos.filter((p) => p.estado !== "Expirado");
+  const pedidosValidos = pedidos.filter((p) => p.estado !== "Expirado" && p.estado !== "Rechazado");
   const finanzas = calcularFinanzas(pedidosValidos);
   const kilosTotales = pedidosValidos.reduce((acc, p) => acc + Number(p.peso_kg || 0), 0);
 
@@ -331,7 +331,7 @@ export async function getMetricasMensuales(year: number, month: number): Promise
   }
 
   const pedidos = (pedidosData || []) as unknown as PedidoMetricaRow[];
-  const pedidosValidos = pedidos.filter((p) => p.estado !== "Expirado");
+  const pedidosValidos = pedidos.filter((p) => p.estado !== "Expirado" && p.estado !== "Rechazado");
   const finanzas = calcularFinanzas(pedidosValidos);
   const kilosTotales = pedidosValidos.reduce((acc, p) => acc + Number(p.peso_kg || 0), 0);
 
@@ -340,7 +340,7 @@ export async function getMetricasMensuales(year: number, month: number): Promise
     senado: pedidos.filter((p) => p.estado === "Señado").length,
     enProduccion: pedidos.filter((p) => p.estado === "En producción").length,
     listo: pedidos.filter((p) => p.estado === "Listo").length,
-    expirado: pedidos.filter((p) => p.estado === "Expirado").length,
+    expirado: pedidos.filter((p) => p.estado === "Expirado" || p.estado === "Rechazado").length,
   };
 
   const cuposMap = new Map<string, { ocupados: number; max: number }>();
@@ -420,7 +420,7 @@ export async function getMetricasAnuales(year: number): Promise<MetricasAnuales>
   }
 
   const pedidos = (pedidosData || []) as unknown as PedidoMetricaRow[];
-  const pedidosValidos = pedidos.filter((p) => p.estado !== "Expirado");
+  const pedidosValidos = pedidos.filter((p) => p.estado !== "Expirado" && p.estado !== "Rechazado");
   const finanzas = calcularFinanzas(pedidosValidos);
   const kilosTotales = pedidosValidos.reduce((acc, p) => acc + Number(p.peso_kg || 0), 0);
 
