@@ -173,7 +173,8 @@ erDiagram
         float peso_kg
         decimal total_estimado
         decimal sena_requerida "monto total a transferir"
-        string estado "Pendiente | Expirado | Señado | En producción | Listo"
+        string estado "Pendiente | Expirado | Rechazado | Señado | En producción | Listo"
+        string motivo_rechazo "motivo opcional si fue rechazado"
         string comprobante_url
         string foto_referencia_url
         timestamp expiracion_reserva
