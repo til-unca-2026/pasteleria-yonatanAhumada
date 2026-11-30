@@ -39,7 +39,7 @@ Define los módulos desarrollados y las exclusiones explícitas adoptadas para e
 
 ### Bot Conversacional Interactivo (Chatbot de WhatsApp / Telegram)
 * **Funcional:** Personalizar tortas requiere soporte visual (capas, fotos y calendario). Un bot de texto genera confusión y pedidos mal estructurados.
-* **Técnica:** La reactividad visual pertenece a una web UI *Mobile-First*. Telegram se reserva solo como canal *push* unidireccional de alertas.
+* **Técnica:** La reactividad visual pertenece a una interfaz web responsiva. Telegram se reserva solo como canal *push* unidireccional de alertas.
 
 ### Logística y Gestión de Envíos a Domicilio
 * **Funcional:** Las tortas artesanales son frágiles y requieren frío. El taller opera con retiro en local (*take-away*) para asegurar la calidad del producto.

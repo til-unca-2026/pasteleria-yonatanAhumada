@@ -1,7 +1,7 @@
 # 02 - Objetivos del Proyecto
 
 ## Objetivo General
-Desarrollar e implementar un sistema web orientado a dispositivos móviles (*Mobile-First*) integrado con Supabase y la API de Telegram, que centralice la cotización paramétrica de tortas artesanales a partir de un catálogo interactivo, automatice el control transaccional de cupos de producción para evitar la sobreventa y gestione el seguimiento operativo del taller mediante comprobantes de transferencia.
+Desarrollar e implementar un sistema web responsivo integrado con Supabase y la API de Telegram, que centralice la cotización paramétrica de tortas artesanales a partir de un catálogo interactivo, automatice el control transaccional de cupos de producción para evitar la sobreventa y gestione el seguimiento operativo del taller mediante comprobantes de transferencia.
 
 ---
 

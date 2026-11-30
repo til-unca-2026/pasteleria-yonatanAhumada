@@ -7,7 +7,7 @@ La selección técnica busca simplificar el desarrollo unificando todo en un ún
 * **Next.js (React + TypeScript):**
   * *Por qué:* Permite construir tanto la interfaz del cliente (configurador de tortas paso a paso) como el panel de administración en un solo proyecto unificado (*Full-Stack*). TypeScript evita errores en los cálculos de precios, pesos y presupuestos.
 * **Tailwind CSS:**
-  * *Por qué:* Facilita el diseño *Mobile-First* adaptado a celulares de forma rápida y con bajo peso.
+  * *Por qué:* Facilita el diseño responsivo adaptado a celulares y escritorio de forma rápida y con bajo peso.
 * **Supabase (PostgreSQL + Auth + Storage):**
   * *Por qué:* Resuelve tres necesidades críticas en una sola plataforma:
     1. **Base de Datos Relacional (PostgreSQL):** Garantiza consistencia transaccional (ACID) para evitar sobreventa de cupos si dos clientes intentan reservar la misma fecha en simultáneo.
@@ -26,7 +26,7 @@ Representa la distribución física y lógica de los componentes de la solución
 
 ```mermaid
 flowchart TD
-    subgraph CLIENTES["1. Capa de Usuarios (Mobile-First)"]
+    subgraph CLIENTES["1. Capa de Usuarios"]
         A1["📱 Cliente Web<br/>(Configurador de Pedidos)"]
         A2["💻 Pastelero / Admin<br/>(Panel de Control de Taller)"]
     end
