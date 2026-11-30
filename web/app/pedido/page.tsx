@@ -609,7 +609,11 @@ function PedidoWizardContent() {
         setIsSuccessModalOpen(true);
       } catch (err) {
         console.error("Error al confirmar pedido:", err);
-        showToast("Ocurrió un error al procesar tu pedido. Por favor intenta nuevamente.");
+        const msg =
+          err instanceof Error && err.message
+            ? err.message
+            : "Ocurrió un error al procesar tu pedido. Por favor intenta nuevamente.";
+        showToast(msg);
       } finally {
         setSubmitting(false);
       }

@@ -575,7 +575,7 @@ export async function createNuevoPedido(params: {
   }
 
   if (rpcError && rpcError.code !== "PGRST202" && rpcError.code !== "42883") {
-    const cleanMsg = rpcError.message.replace(/^(FECHA_BLOQUEADA|SIN_CUPOS):\s*/i, "");
+    const cleanMsg = rpcError.message.replace(/^(FECHA_BLOQUEADA|SIN_CUPOS|NO_AUTENTICADO):\s*/i, "");
     throw new Error(cleanMsg || "Error al reservar cupo y crear el pedido.");
   }
 
