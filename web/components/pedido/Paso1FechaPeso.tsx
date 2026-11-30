@@ -98,8 +98,17 @@ export function Paso1FechaPeso({
   onAvailabilityChange,
 }: Paso1Props) {
   const today = new Date();
-  const [currentYear, setCurrentYear] = useState<number>(today.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState<number>(today.getMonth() + 1);
+  const pad = (n: number) => n.toString().padStart(2, "0");
+  const minDeliveryDateObj = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2);
+  const initialRefDate = selectedDateStr
+    ? (() => {
+        const [y, m, d] = selectedDateStr.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      })()
+    : minDeliveryDateObj;
+
+  const [currentYear, setCurrentYear] = useState<number>(initialRefDate.getFullYear());
+  const [currentMonth, setCurrentMonth] = useState<number>(initialRefDate.getMonth() + 1);
   const [showCalendar, setShowCalendar] = useState<boolean>(false);
 
   const weightsToRender =
@@ -126,8 +135,6 @@ export function Paso1FechaPeso({
   const [loadingCupos, setLoadingCupos] = useState<boolean>(true);
 
   // Fecha seleccionada interna (mínimo 48 hs / 2 días de anticipación)
-  const pad = (n: number) => n.toString().padStart(2, "0");
-  const minDeliveryDateObj = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2);
   const defaultInitialDate =
     selectedDateStr ||
     `${minDeliveryDateObj.getFullYear()}-${pad(minDeliveryDateObj.getMonth() + 1)}-${pad(minDeliveryDateObj.getDate())}`;
@@ -137,10 +144,15 @@ export function Paso1FechaPeso({
     async function loadCupos() {
       setLoadingCupos(true);
       try {
-        const [estandar, cupos] = await Promise.all([
+        const nextMonth = currentMonth === 12 ? 1 : currentMonth + 1;
+        const nextYear = currentMonth === 12 ? currentYear + 1 : currentYear;
+
+        const [estandar, cuposCurrent, cuposNext] = await Promise.all([
           getCapacidadEstandar(),
           getCuposMes(currentYear, currentMonth),
+          getCuposMes(nextYear, nextMonth),
         ]);
+        const cupos = [...cuposCurrent, ...cuposNext];
         setEstandarCap(estandar);
         setCuposMes(cupos);
 
