@@ -321,10 +321,12 @@ function MisPedidosContent() {
     const baseObj = p.detalles?.find((d) => d.insumo?.tipo === "bizcochuelo");
     const rellenosObjs = p.detalles?.filter((d) => d.insumo?.tipo === "relleno") || [];
     const coberturaObj = p.detalles?.find((d) => d.insumo?.tipo === "cobertura");
+    const toppingObj = p.detalles?.find((d) => d.insumo?.tipo === "topping");
 
-    const baseNombre = baseObj?.insumo?.nombre || "Bizcochuelo artesanal";
+    const baseNombre = baseObj?.insumo?.nombre;
     const rellenosNombres = rellenosObjs.map((r) => r.insumo?.nombre).filter(Boolean);
-    const coberturaNombre = coberturaObj?.insumo?.nombre || "Cobertura artesanal";
+    const coberturaNombre = coberturaObj?.insumo?.nombre;
+    const toppingNombre = toppingObj?.insumo?.nombre;
 
     const rawNotas = (p as any).notas || "";
     const matchModelo = rawNotas.match(/\[Modelo:\s*([^\]\-]+?)(?:\s*-\s*[^\]]+)?\]/);
@@ -357,7 +359,7 @@ function MisPedidosContent() {
 
     const saboresTexto =
       p.detalles && p.detalles.length > 0
-        ? [baseNombre, ...rellenosNombres, coberturaNombre].filter(Boolean).join(" · ")
+        ? [baseNombre, ...rellenosNombres, coberturaNombre, toppingNombre].filter(Boolean).join(" · ")
         : isFixedRecipe
         ? "Receta Tradicional"
         : "Torta Artesanal Personalizada";
@@ -393,6 +395,7 @@ function MisPedidosContent() {
       baseNombre,
       rellenosNombres,
       coberturaNombre,
+      toppingNombre,
       notas: cleanNotas,
       fotoReferenciaUrl: (p as any).foto_referencia_url,
       motivoRechazo: p.motivo_rechazo ?? null,
@@ -753,7 +756,7 @@ function MisPedidosContent() {
 
       {/* ── Botón flotante para confirmar comprobante si está viendo un pedido con comprobante pendiente ── */}
       {activePedidoData && !confirmed && !activePedidoData.comprobanteUrl && (
-        <footer className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#e2e8f0] shadow-[0px_-4px_8px_rgba(15,23,42,0.06)] px-[16px] pt-[12px] pb-[16px] pb-safe">
+        <footer className="fixed bottom-0 left-0 md:left-60 lg:left-64 right-0 z-40 bg-white border-t border-[#e2e8f0] shadow-[0px_-4px_8px_rgba(15,23,42,0.06)] px-[16px] pt-[12px] pb-[16px] pb-safe">
           <div className="max-w-md mx-auto">
             <button
               type="button"
@@ -761,7 +764,7 @@ function MisPedidosContent() {
               disabled={!file || uploading}
               className={`w-full h-[50px] rounded-[12px] flex items-center justify-center gap-[8px] border-0 transition-all ${
                 !file || uploading
-                  ? "bg-[#e2e8f0] text-slate-400 cursor-not-allowed"
+                  ? "bg-[#e2e8f0] text-slate-500 cursor-not-allowed"
                   : "bg-[#1e293b] hover:bg-[#334155] text-white cursor-pointer shadow-[0px_4px_12px_rgba(15,23,42,0.18)] active:scale-[0.98]"
               }`}
             >
@@ -772,11 +775,11 @@ function MisPedidosContent() {
                 </div>
               ) : (
                 <>
-                  <span className="font-semibold text-white text-[15px]">
+                  <span className="font-semibold text-[15px]">
                     Confirmar Envío de Comprobante
                   </span>
                   <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                    <path d="M2 7H12M12 7L8 3M12 7L8 11" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M2 7H12M12 7L8 3M12 7L8 11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </>
               )}

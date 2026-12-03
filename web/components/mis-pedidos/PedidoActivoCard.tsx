@@ -24,6 +24,7 @@ export interface PedidoActivoData {
   baseNombre?: string;
   rellenosNombres?: string[];
   coberturaNombre?: string;
+  toppingNombre?: string;
   notas?: string | null;
   fotoReferenciaUrl?: string | null;
   tortaImagen?: string | null;
@@ -271,6 +272,12 @@ export function PedidoActivoCard({
               <div className="flex items-center justify-between text-slate-600">
                 <span className="font-medium">🧁 Cobertura:</span>
                 <span className="font-semibold text-slate-900">{pedido.coberturaNombre}</span>
+              </div>
+            )}
+            {pedido.toppingNombre && (
+              <div className="flex items-center justify-between text-slate-600">
+                <span className="font-medium">🍓 Topping / Decoración:</span>
+                <span className="font-semibold text-slate-900">{pedido.toppingNombre}</span>
               </div>
             )}
             {pedido.notas && (
